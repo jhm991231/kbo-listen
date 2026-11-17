@@ -39,9 +39,10 @@ def ordinal(n):
 FILL = {
     "adj":   ["바깥쪽", "몸쪽", "높은", "낮은"],
     "adv":   ["바깥쪽", "몸쪽", "높게", "낮게"],
-    "side":  ["오른쪽", "왼쪽", "뒤로 가는"],
-    "field": ["왼쪽", "오른쪽", "좌중간", "우중간", "중견수 앞"],
+    "side":  ["좌측", "우측", "3루 쪽", "1루 쪽", "오른쪽", "왼쪽", "뒤로 가는"],
+    "field": ["좌측", "우측", "왼쪽", "오른쪽", "좌중간", "우중간", "중견수 앞"],
     "gap":   ["좌중간", "우중간", "좌익선상", "우익선상"],
+    "thru":  ["삼유간", "1, 2루 간"],
     "pos":   ["유격수가", "2루수가", "3루수가", "1루수가", "좌익수가", "중견수가", "우익수가"],
 }
 
@@ -53,34 +54,50 @@ def pick(options, rng):
 # 투구 판정 (타석이 이어지는 경우)
 # 구종은 따로 무작위로 붙으므로 '떨어지는 공'처럼 구종을 암시하는 표현은 쓰지 않는다 (직구와 충돌)
 CALL = {
-    "B": ["볼", "볼이고요", "볼입니다", "{adj} 볼이고요", "{adj} 볼입니다",
+    "B": ["볼", "볼이고요", "볼입니다", "{adj} 볼이고요", "{adj} 볼입니다", "{adj} 공, 볼",
           "{adv} 빠졌고요", "{adv} 빠집니다", "일단 빠집니다", "골라냅니다", "{adj} 공 골라냅니다"],
     "T": ["스트라이크", "스트라이크입니다", "{adj} 스트라이크", "{adj} 스트라이크입니다",
           "루킹 스트라이크", "그대로 들어오면서 스트라이크"],
     "S": ["헛스윙", "헛스윙이고요", "방망이 헛돕니다", "헛스윙 나옵니다", "{adj} 공에 헛스윙"],
-    "F": ["파울", "파울이고요", "파울이 됐고요", "{side} 파울입니다", "먹혔고 파울입니다",
-          "빗맞으면서 파울", "커트해냅니다"],
+    "F": ["파울", "파울이고요", "파울이 됐고요", "파울이 됩니다", "일단 파울이 됩니다", "{side} 파울입니다",
+          "먹혔고 파울입니다", "빗맞으면서 파울", "커트해냅니다"],
     "V": ["번트 대다가 헛스윙"],
     "W": ["번트 파울"],
     # 쳤는데 타석 결과가 없는 경우: 그 플레이에서 주자가 아웃돼 이닝 종료 (뒤에 runner_out이 이어짐)
     "H": ["쳤습니다! 타구 굴러갑니다", "쳤습니다, 타구 떠오릅니다"],
 }
 
+# 바로 앞 투구와 같은 판정일 때만 쓰는 표현 ('또'는 앞 판정을 다시 알려주므로 render_clip에서 조건 확인)
+CALL_AGAIN = {
+    "B": ["또 빠집니다", "이번에도 볼", "또 볼입니다"],
+    "F": ["또 파울", "또 커트해냅니다", "이번에도 파울"],
+}
+
+# 판정 단어 없이 위치로만 전하는 실제 말투 (Hard에서 p_loc로 켬). 듣는 사람이 판정을 분명히 알 수 있는 것만
+CALL_LOC = {
+    "B": ["몸쪽 낮았고요", "바깥쪽 낮았고요", "높았고요", "몸쪽 높았고요", "조금 높았습니다", "바깥쪽으로 멀었고요"],
+    "T": ["바깥쪽 들어왔고요", "몸쪽 꽉 찼습니다", "바깥쪽 꽉 찬 공", "그대로 꽂힙니다"],
+    "S": ["바깥쪽 헛돌립니다", "{adj} 공에 방망이 헛돕니다"],
+}
+
 # 타석 종료
 STRIKEOUT = {
-    "T": ["루킹 삼진!", "{adj} 스트라이크, 삼진입니다", "그대로 서서 삼진 당합니다"],
-    "S": ["헛스윙 삼진!", "{adj} 공에 헛스윙, 삼진입니다", "방망이 헛돌면서 삼진"],
+    "T": ["루킹 삼진!", "{adj} 스트라이크, 삼진입니다", "그대로 서서 삼진 당합니다", "루킹 스트라이크 아웃",
+          "삼진입니다"],
+    "S": ["헛스윙 삼진!", "{adj} 공에 헛스윙, 삼진입니다", "방망이 헛돌면서 삼진", "삼진입니다"],
     "V": ["번트 헛스윙, 삼진"],
     "W": ["쓰리번트 파울, 삼진입니다"],
 }
 IN_PLAY = {
-    "single": ["안타입니다", "{field} 안타", "좋은 코스로 빠져나가는 안타입니다", "쳤습니다! 안타!"],
+    "single": ["안타입니다", "{field} 안타", "좋은 코스로 빠져나가는 안타입니다", "쳤습니다! 안타!",
+               "{thru} 빠져나가는 안타"],
     "double": ["{gap} 2루타!", "{gap} 빠집니다, 2루타", "쳤습니다! 2루타!"],
     "triple": ["{gap} 3루타!", "쳤습니다! 3루타!"],
     "home_run": ["큰 타구! 넘어갑니다! 홈런!", "담장 넘어갑니다, 홈런입니다!"],
     "field_out": ["잡아냅니다, 아웃", "땅볼이고요, 잡아서 처리합니다", "뜬공, 잡았습니다",
-                  "{pos} 처리합니다", "평범한 타구, 아웃"],
-    "double_play": ["땅볼, 병살로 연결됩니다", "더블 플레이!"],
+                  "{pos} 처리합니다", "평범한 타구, 아웃", "{pos} 잡아냅니다, 아웃", "땅볼, 1루에서 아웃",
+                  "뜬공, 잡아냅니다"],
+    "double_play": ["땅볼, 병살로 연결됩니다", "더블 플레이!", "병살타로 연결됩니다", "병살타가 나옵니다"],
     "triple_play": ["트리플 플레이! 삼중살입니다"],
     "sac_fly": ["외야 뜬공, 희생플라이"],
     "sac_bunt": ["번트, 희생번트 성공합니다"],
@@ -108,6 +125,8 @@ KNOBS = {
     "p_ordinal": 0.05,  # '3구' 같은 2구 이후 순서 언급 (실제로는 거의 안 함, 04b 집계)
     "p_pitch": 0.3,     # 구종 언급
     "p_speed": 0.5,     # 구종을 말할 때 구속도 붙일 확률
+    "p_again": 0.3,     # '또 빠집니다' 같은 반복 표현. 바로 앞 투구가 같은 판정이고 그걸 말했을 때만
+    "p_loc": 0.0,       # 판정 단어 없는 위치 묘사 (CALL_LOC). Hard에서만 켬
     "p_omit": 0.0,      # 판정 생략 (K1). 같은 타석에서 나중에 카운트 재언급이 있는 투구만 대상
     "p_back": 0.1,      # 이벤트 뒤 해설위원 맞장구
     "p_comment": 0.15,  # 일반 투구 뒤 해설위원 코멘트
@@ -220,17 +239,24 @@ def plan_omissions(events, restated, rng, p_omit):
     return omit, dark
 
 
-def call_text(e, rng, k):
-    """이벤트 하나 → 판정 발화 문장"""
+def call_text(e, rng, k, again=False):
+    """이벤트 하나 → (판정 발화 문장, 위치 묘사인가). again = 바로 앞 투구가 같은 판정이고 그 판정을 말했음"""
     if e["type"] != "pitch":
         text = pick(NO_PITCH[e["type"]], rng)
         if e["type"] == "auto_strike" and e.get("pa_end") == "strikeout":
             text += ", 삼진"
-        return text
+        return text, False
 
     r, end = e["result"], e.get("pa_end")
+    loc = False
     if end is None:
-        verdict = pick(CALL[r], rng)
+        if again and r in CALL_AGAIN and rng.random() < k["p_again"]:
+            verdict = pick(CALL_AGAIN[r], rng)
+        elif r in CALL_LOC and rng.random() < k["p_loc"]:
+            verdict = pick(CALL_LOC[r], rng)
+            loc = True
+        else:
+            verdict = pick(CALL[r], rng)
     elif r == "H":
         verdict = pick(IN_PLAY[end], rng)
     elif r == "HBP":
@@ -251,7 +277,7 @@ def call_text(e, rng, k):
         if e["speed"] and rng.random() < k["p_speed"]:
             head.append(f"{e['speed']}킬로")
         head.append(e["pitch_name"])
-    return f"{' '.join(head)}, {verdict}" if head else verdict
+    return (f"{' '.join(head)}, {verdict}" if head else verdict), loc
 
 
 def end_sentence(text):
@@ -263,6 +289,7 @@ def render_clip(clip, knobs=None):
     """클립 → 발화 리스트. 각 발화: {kind, event_idx, speaker, text}
 
     판정을 생략한 이벤트는 call 발화가 없고, 생략 때문에 알 수 없는 구간의 call 발화에는 "query": False가 붙는다.
+    판정 단어 없는 위치 묘사(CALL_LOC)로 말한 call 발화에는 "loc": True가 붙는다.
     speaker는 "caster" 또는 "analyst". 해설위원 발화는 event_idx가 없다.
     """
     k = {**KNOBS, **(knobs or {})}
@@ -299,10 +326,16 @@ def render_clip(clip, knobs=None):
             ab = e["ab"]
 
         if i not in omit:
-            text = call_text(e, rng, k)
+            # '또'는 앞 판정을 다시 알려준다 → 같은 타석의 바로 앞 투구가 같은 판정이고, 생략 없이 말했을 때만
+            prev = events[i - 1] if i else None
+            again = (prev is not None and prev["ab"] == e["ab"] and prev["type"] == e["type"] == "pitch"
+                     and "pa_end" not in prev and prev.get("result") == e.get("result") and i - 1 not in omit)
+            text, loc = call_text(e, rng, k, again)
             if rng.random() < k["p_ja"]:  # 실제 중계에서 자주 붙는 '자,'
                 text = "자, " + text
             utt = {"kind": "call", "event_idx": i, "text": end_sentence(text)}
+            if loc:  # 의역하면 판정 단어가 다시 붙을 수 있어서 의역 대상에서 뺀다
+                utt["loc"] = True
             if i in dark:
                 utt["query"] = False
             utts.append(utt)

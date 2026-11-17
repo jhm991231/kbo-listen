@@ -51,6 +51,8 @@ def targets(utts, events):
     out = {}
     for i, u in enumerate(utts):
         if u["kind"] == "call":
+            if u.get("loc"):  # 실제 말투의 위치 묘사는 그대로 둔다 (의역하면 판정 단어가 다시 붙을 수 있음)
+                continue
             label = expected_label(events[u["event_idx"]])
             if label:
                 out[i] = label

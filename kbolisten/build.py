@@ -25,13 +25,13 @@ RARE = {"pitch_clock", "walk_award", "runner_out"}  # 투구 없이 상태가 �
 MAX_PITCHES = 35  # 너무 긴 반 이닝은 제외 (Qwen3 정렬 모델이 긴 클립에서 무너짐)
 
 # Easy: 템플릿 그대로 (키워드로도 풀 수 있는 기본 난이도)
-# Hard: 판정 생략(K1) + 방해 코멘트 + LLM 의역 + 드문 이벤트 절반
+# Hard: 판정 생략(K1) + 방해 코멘트 + 위치 묘사 + LLM 의역 + 드문 이벤트 절반
 #  의역을 두 트랙에 다 했더니(파일럿 v4) Easy도 키워드로 안 풀려서 트랙 차이가 사라졌음 → Hard만
 TRACK_KNOBS = {
     "easy": {"p_omit": 0.0, "p_back": 0.10, "p_comment": 0.15, "p_comment_pa": 0.6, "p_distract": 0.0,
-             "paraphrase": False},
+             "p_loc": 0.0, "paraphrase": False},
     "hard": {"p_omit": 0.5, "p_back": 0.15, "p_comment": 0.35, "p_comment_pa": 0.7, "p_distract": 0.5,
-             "paraphrase": True},
+             "p_loc": 0.3, "paraphrase": True},
 }
 
 

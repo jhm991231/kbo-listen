@@ -322,9 +322,42 @@ def call_text(e, rng, k, again=False):
     return (f"{' '.join(head)}, {verdict}" if head else verdict), loc
 
 
+# 흥분해서 말하는 장면 (v2, TTS가 말투 지시로 소리치듯 읽음). 데이터에 주자·투구별 점수가 없어서
+# 적시타·역전·끝내기는 알 수 없고, 판정·이닝·클립 시작 점수로 알 수 있는 장면만 고른다. 병살은 흥분이 어색해서 뺌
+EXCITING_PA = {"home_run", "triple", "double"}
+
+
+def exciting(clip, e):
+    """홈런·3루타·2루타, 9회 이후 이닝 마지막 아웃, 8회 이후 접전(시작 점수 차 1점 이하) 안타"""
+    pa = e.get("pa_end")
+    if not pa:
+        return False
+    if pa in EXCITING_PA:
+        return True
+    if clip["inning"] >= 9 and e["o"] == 3:
+        return True
+    sc = clip["score"]
+    return pa == "single" and clip["inning"] >= 8 and abs(sc["away"] - sc["home"]) <= 1
+
+
+def cheer(e, text):
+    """흥분 장면 뒤 해설이 같이 흥분할 코멘트인가: 안타·장타·홈런 결과에 맞는 코멘트만.
+    일반 코멘트('요즘은 전력 분석이…'), 추측하는 말('~것 같아요'), 아웃·삼진 뒤 코멘트('빗맞은 타구였어요')는
+    소리치면 어색해서 차분하게 둔다 (9회 이후 마지막 아웃은 캐스터만 흥분)"""
+    kind = outcome(e)
+    return (kind in ("hit", "extra", "home_run") and text in COMMENT[kind]
+            and not text.rstrip(".!").endswith("것 같아요"))
+
+
 def end_sentence(text):
     """이미 '!'나 '.'로 끝나면 그대로, 아니면 마침표를 붙인다"""
     return text if text.endswith(("!", ".")) else text + "."
+
+
+def exclaim(text):
+    """흥분 장면 문장은 마침표로 끝내지 않는다 (TTS가 문장부호를 따라 차분하게 끝내는 걸 막음).
+    의역한 문장에도 다시 쓰므로(06) 대본 생성과 분리해 둔다"""
+    return text[:-1] + "!" if text.endswith(".") else text
 
 
 def render_clip(clip, knobs=None):
@@ -332,6 +365,8 @@ def render_clip(clip, knobs=None):
 
     판정을 생략한 이벤트는 call 발화가 없고, 생략 때문에 알 수 없는 구간의 call 발화에는 "query": False가 붙는다.
     판정 단어 없는 위치 묘사(CALL_LOC)로 말한 call 발화에는 "loc": True가 붙는다.
+    흥분 장면(exciting)의 판정과, 바로 뒤 해설위원 코멘트 중 어울리는 것(cheer)에는 "excite": True가 붙고
+    끝 마침표는 '!'로 바뀐다 (TTS 말투용).
     speaker는 "caster" 또는 "analyst". 해설위원 발화는 event_idx가 없다.
     """
     k = {**KNOBS, **(knobs or {})}
@@ -359,6 +394,7 @@ def render_clip(clip, knobs=None):
     pitcher, ab, outs = None, None, 0
     ball_seen = False  # 회상 코멘트("아까 그 볼…")는 앞서 실제로 볼이 있었을 때만
     for i, e in enumerate(events):
+        excite = exciting(clip, e)
         if e["pitcher"] != pitcher:
             verb = "마운드에는" if pitcher is None else "투수 교체, 마운드에"
             utts.append({"kind": "pitcher", "event_idx": None, "text": f"{verb} {e['pitcher']}."})
@@ -380,6 +416,9 @@ def render_clip(clip, knobs=None):
                 utt["loc"] = True
             if i in dark:
                 utt["query"] = False
+            if excite:
+                utt["excite"] = True
+                utt["text"] = exclaim(utt["text"])
             utts.append(utt)
 
         if "pa_end" in e:
@@ -391,6 +430,10 @@ def render_clip(clip, knobs=None):
         if i not in omit or restated[i]:
             line = analyst_line(e, ball_seen, rng, k)
             if line:
+                # 흥분 장면 뒤 해설도 같이 흥분하되, 어울리는 코멘트만 (cheer). 맞장구 '네.'와 일반론은 그대로
+                if excite and line["kind"] == "comment" and cheer(e, line["text"]):
+                    line["excite"] = True
+                    line["text"] = exclaim(line["text"])
                 utts.append({**line, "event_idx": None, "speaker": "analyst"})
         ball_seen = ball_seen or e.get("result") == "B"
 

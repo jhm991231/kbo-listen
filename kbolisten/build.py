@@ -15,9 +15,12 @@ PLANS = {
     "main": {"train": (500, 500), "dev": (50, 50), "test": (100, 100)},
 }
 # 결과 폴더 이름 (Drive kbo-listen/ 아래)
+# v1(데이터셋 1.0)은 paraphrase_pilot·dataset_pilot_v5·paraphrase_main·dataset_main. v2는 덮어쓰지 않도록 따로 둔다
+# (dataset_pilot_v2~v5는 v1 설계 때 파일럿 반복이라 v2 파일럿은 다음 번호 v6. 08 베이스라인 폴더는
+#  dataset_ 뒤 이름을 따서 baseline_{ASR}_pilot_v6·baseline_{ASR}_main_v2가 된다)
 DIRS = {
-    "pilot": {"paraphrase": "paraphrase_pilot", "dataset": "dataset_pilot_v5"},
-    "main": {"paraphrase": "paraphrase_main", "dataset": "dataset_main"},
+    "pilot": {"paraphrase": "paraphrase_pilot_v2", "dataset": "dataset_pilot_v6"},
+    "main": {"paraphrase": "paraphrase_main_v2", "dataset": "dataset_main_v2"},
 }
 
 SPECIAL = {"pitch_clock", "hbp", "ibb", "walk_award", "runner_out"}
@@ -30,8 +33,9 @@ MAX_PITCHES = 35  # 너무 긴 반 이닝은 제외 (Qwen3 정렬 모델이 긴 
 TRACK_KNOBS = {
     "easy": {"p_omit": 0.0, "p_back": 0.10, "p_comment": 0.15, "p_comment_pa": 0.6, "p_distract": 0.0,
              "p_loc": 0.0, "paraphrase": False},
-    "hard": {"p_omit": 0.5, "p_back": 0.15, "p_comment": 0.35, "p_comment_pa": 0.7, "p_distract": 0.5,
-             "p_loc": 0.3, "paraphrase": True},
+    # v2: 방해 코멘트는 줄이고(0.5→0.2, 해설이 일반론만 하는 느낌을 줄임) 위치 묘사를 늘림(0.3→0.5)
+    "hard": {"p_omit": 0.5, "p_back": 0.15, "p_comment": 0.35, "p_comment_pa": 0.7, "p_distract": 0.2,
+             "p_loc": 0.5, "paraphrase": True},
 }
 
 

@@ -1,6 +1,6 @@
 """데이터셋 구성: 클립 샘플링, 트랙별 노브, 목소리 배정 (06·07·08 공용)
 
-MODE = "pilot"(설계 검증용 20클립) 또는 "main"(본 데이터셋 1,300클립).
+MODE = "pilot"(설계 검증용 20클립) 또는 "main"(본 데이터셋 2,600클립).
 같은 MODE면 어느 노트북에서 불러도 같은 클립·같은 대본·같은 목소리가 나온다 (시드 고정).
 """
 import random
@@ -12,7 +12,9 @@ from .script import KNOBS, render_clip
 PLANS = {
     "pilot": {"train": (3, 3), "dev": (2, 2), "test": (5, 5)},
     # 파일럿에서 클립 2개짜리 트랙 점수가 60%↔96%로 크게 흔들려서 dev/test를 넉넉하게
-    "main": {"train": (500, 500), "dev": (50, 50), "test": (100, 100)},
+    # v2: 1,300 → 2,600클립 (약 70시간 분량). test Hard는 250 (드문 이벤트 125, test 후보 220개 안)
+    # 주의: train→dev→test 순서로 같은 시드에서 뽑아서, 숫자를 바꾸면 dev·test 클립도 바뀐다 (07 전에 확정)
+    "main": {"train": (1000, 1000), "dev": (100, 100), "test": (150, 250)},
 }
 # 결과 폴더 이름 (Drive kbo-listen/ 아래)
 # v1(데이터셋 1.0)은 paraphrase_pilot·dataset_pilot_v5·paraphrase_main·dataset_main. v2는 덮어쓰지 않도록 따로 둔다

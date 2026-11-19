@@ -88,6 +88,7 @@ OTHER_PITCH = re.compile(r"연속|또|다시|이번에도|공도|두 번|세 번
 JUDGE_WORDS = re.compile(r"볼|스트라이크|파울|아웃|삼진|안타|홈런|병살|실책|희생|루타|헛스윙|카운트|사구")
 ORDINAL = re.compile(r"초구|\d+구")
 # 지금 던진 공·지금 타석을 가리키는 말 (일반론에서 금지)
+PUSH_WALK = re.compile(r"밀어[내낸냈]")
 NOW_PITCH = re.compile(r"방금|이번 공|이번 투구|지금 공|지금 던진|이번 타석|지금 타석")
 # 한글·숫자·영문·기본 문장부호 밖의 문자 (영문은 위에서 따로 검사)
 FOREIGN = re.compile(r"[^가-힣ㄱ-ㆎA-Za-z0-9\s.,!?~·…'\"()\-:%]")
@@ -143,6 +144,10 @@ def check_form(orig, new, kind, repeat_ok=False, label=None):
         # '또 파울'은 흔한 표현이지만, 앞 투구가 실제로 같은 판정이고 그걸 말했을 때만 사실이다
         if OTHER_PITCH.search(new) and not OTHER_PITCH.search(orig) and not repeat_ok:
             return "근거 없는 반복 표현"
+        # Gemma 4가 볼넷에 '밀어냈습니다'를 붙임 (본 데이터 볼넷 614줄 중 24줄). 중계에서 안 쓰는 말이고,
+        # '밀어내기'는 만루일 때만 맞는데 라벨에 주자 상황이 없다 ('밀어친다'는 괜찮음)
+        if PUSH_WALK.search(new) and not PUSH_WALK.search(orig):
+            return "밀어내기 표현"
     elif kind == "comment":
         if JUDGE_WORDS.search(new):
             return "해설에 판정 단어"

@@ -3,6 +3,7 @@
 검증(Gemma)을 통과해 반영된 의역에서 라벨별로 표본을 뽑아, 사람이 원문·정답을 모른 채
 문장만 보고 판정을 고르게 한다. 정답 키는 페이지와 다른 파일에 둔다.
 """
+import hashlib
 import json
 import random
 from collections import Counter, defaultdict
@@ -53,7 +54,9 @@ def write_page(items, path):
     blind = [{"id": it["id"], "who": "캐스터" if it["speaker"] == "caster" else "해설위원", "text": it["text"]}
              for it in items]
     data = json.dumps({"items": blind, "choices": CHOICES}, ensure_ascii=False).replace("</", "<\\/")
-    path.write_text(PAGE.replace("__DATA__", data), encoding="utf-8")
+    # 저장 키에 문항 내용을 넣는다. 키가 고정이면 새 점검 페이지를 열어도 같은 브라우저에 남은 지난 답이 불려 온다
+    key = "kbo-audit-" + hashlib.sha1(data.encode("utf-8")).hexdigest()[:12]
+    path.write_text(PAGE.replace("__KEY__", key).replace("__DATA__", data), encoding="utf-8")
 
 
 def score(key_items, result):
@@ -132,7 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </main>
 <script>
 const DATA = __DATA__;
-const KEY = "kbo-audit-v1";
+const KEY = "__KEY__";
 let state = { pos: 0, answers: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.answers) state = s; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };

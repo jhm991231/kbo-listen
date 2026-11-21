@@ -1,22 +1,107 @@
 {
- "analyst_a40_warm": {
+ "caster_vx_m33_s2": {
+  "role": "caster",
+  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male sports announcer in his early 30s, clear bright mid-range voice, crisp articulation, steady professional pace",
+  "seed": 2,
+  "source": "05d_voxcpm2/design/ref_caster_vx_m33_s2.wav"
+ },
+ "caster_vx_m40_s1": {
+  "role": "caster",
+  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male baseball play-by-play announcer in his 40s, deep warm voice, calm and confident TV broadcast delivery, natural falling intonation",
+  "seed": 1,
+  "source": "05d_voxcpm2/design/ref_caster_vx_m40_s1.wav"
+ },
+ "caster_vx_m40_s2": {
+  "role": "caster",
+  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male baseball play-by-play announcer in his 40s, deep warm voice, calm and confident TV broadcast delivery, natural falling intonation",
+  "seed": 2,
+  "source": "05d_voxcpm2/design/ref_caster_vx_m40_s2.wav"
+ },
+ "caster_m35_nasal_vx": {
+  "role": "caster",
+  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male baseball announcer in his mid 30s, slightly nasal but clear voice, rhythmic lively delivery",
+  "seed": 1,
+  "source": "05d_voxcpm2/design2/ref_c_m35_nasal_vx.wav"
+ },
+ "caster_m35_nasal_mg": {
+  "role": "caster",
+  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다.",
+  "designed_by": "Ming-3.0-tts-0.5b",
+  "description": "三十五岁左右的韩国男性棒球解说员，声音略带鼻音但清晰，播报富有节奏感。",
+  "seed": 1,
+  "source": "05d_ming/design2/ref_c_m35_nasal_mg.wav"
+ },
+ "caster_m38_fast_vx": {
+  "role": "caster",
+  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male radio baseball announcer in his late 30s, medium pitch, very fast and brisk talking, upbeat",
+  "seed": 1,
+  "source": "05d_voxcpm2/design2/ref_c_m38_fast_vx.wav"
+ },
+ "caster_m50_veteran_vx": {
+  "role": "caster",
+  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male veteran baseball announcer in his 50s, slightly rough mid-low voice, seasoned and relaxed",
+  "seed": 1,
+  "source": "05d_voxcpm2/design2/ref_c_m50_veteran_vx.wav"
+ },
+ "analyst_vx_a50_s1": {
   "role": "analyst",
-  "ref_text": "네, 그렇습니다. 오늘 선발 투수의 직구 구위가 상당히 좋아 보이는데요, 변화구 제구만 조금 더 잡히면 좋겠습니다."
+  "ref_text": "네, 그렇습니다. 오늘 선발 투수의 직구 구위가 상당히 좋아 보이는데요, 변화구 제구만 조금 더 잡히면 좋겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male former baseball player turned TV commentator in his 50s, slightly husky low voice, relaxed and friendly conversational tone",
+  "seed": 1,
+  "source": "05d_voxcpm2/design/ref_analyst_vx_a50_s1.wav",
+  "denoised": "ZipEnhancer (iic/speech_zipenhancer_ans_multiloss_16k_base), 원본은 denoise_test/ref_analyst_vx_a50_s1_orig_backup.wav",
+  "ref_retake": "말끝 끊김 때문에 같은 목소리로 다시 읽힌 참조 (05d R, 참조만_s3)"
  },
- "analyst_a45_clear": {
+ "analyst_vx_a50_s2": {
   "role": "analyst",
-  "ref_text": "네, 그렇습니다. 오늘 선발 투수의 직구 구위가 상당히 좋아 보이는데요, 변화구 제구만 조금 더 잡히면 좋겠습니다."
+  "ref_text": "네, 그렇습니다. 오늘 선발 투수의 직구 구위가 상당히 좋아 보이는데요, 변화구 제구만 조금 더 잡히면 좋겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male former baseball player turned TV commentator in his 50s, slightly husky low voice, relaxed and friendly conversational tone",
+  "seed": 2,
+  "source": "05d_voxcpm2/design/ref_analyst_vx_a50_s2.wav",
+  "denoised": "ZipEnhancer (iic/speech_zipenhancer_ans_multiloss_16k_base), 원본은 denoise_test/ref_analyst_vx_a50_s2_orig_backup.wav",
+  "ref_retake": "말끝 끊김 때문에 같은 목소리로 다시 읽힌 참조 (05d R, 참조만_s3)"
  },
- "caster_m38_steady": {
-  "role": "caster",
-  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다."
+ "analyst_m38_sharp_vx": {
+  "role": "analyst",
+  "ref_text": "네, 그렇습니다. 오늘 선발 투수의 직구 구위가 상당히 좋아 보이는데요, 변화구 제구만 조금 더 잡히면 좋겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male baseball analyst in his late 30s, crisp sharp voice, fast analytical speech focused on data",
+  "seed": 1,
+  "source": "05d_voxcpm2/design2/ref_a_m38_sharp_vx.wav",
+  "denoised": "ZipEnhancer (iic/speech_zipenhancer_ans_multiloss_16k_base), 원본은 denoise_test/ref_analyst_m38_sharp_vx_orig_backup.wav"
  },
- "caster_m40_baritone": {
-  "role": "caster",
-  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다."
+ "analyst_m45_gruff_vx": {
+  "role": "analyst",
+  "ref_text": "네, 그렇습니다. 오늘 선발 투수의 직구 구위가 상당히 좋아 보이는데요, 변화구 제구만 조금 더 잡히면 좋겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "A Korean male former baseball player turned commentator in his mid 40s, thick gruff voice, blunt and straightforward",
+  "seed": 1,
+  "source": "05d_voxcpm2/design2/ref_a_m45_gruff_vx.wav",
+  "denoised": "ZipEnhancer (iic/speech_zipenhancer_ans_multiloss_16k_base), 원본은 denoise_test/ref_analyst_m45_gruff_vx_orig_backup.wav",
+  "ref_retake": "말끝 끊김 때문에 같은 목소리로 다시 읽힌 참조 (05d R, 전사_s3)"
  },
- "caster_m35_anchor": {
-  "role": "caster",
-  "ref_text": "안녕하십니까, 오늘 프로야구 중계를 맡은 캐스터입니다. 양 팀 선발 투수가 마운드에 오릅니다. 1회초 공격부터 시작하겠습니다."
+ "analyst_m60_elder_vx": {
+  "role": "analyst",
+  "ref_text": "네, 그렇습니다. 오늘 선발 투수의 직구 구위가 상당히 좋아 보이는데요, 변화구 제구만 조금 더 잡히면 좋겠습니다.",
+  "designed_by": "VoxCPM2",
+  "description": "An elderly Korean male baseball commentator in his 60s, slightly cracked voice, slow and deliberate articulation",
+  "seed": 1,
+  "source": "05d_voxcpm2/design2/ref_a_m60_elder_vx.wav",
+  "denoised": "ZipEnhancer (iic/speech_zipenhancer_ans_multiloss_16k_base), 원본은 denoise_test/ref_analyst_m60_elder_vx_orig_backup.wav",
+  "ref_retake": "말끝 끊김 때문에 같은 목소리로 다시 읽힌 참조 (05d R, 참조만_s5)"
  }
 }

@@ -188,10 +188,10 @@ footer .in { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; font-si
       <a class="btn btn-secondary" href="https://github.com/jhm991231/kbo-listen">GitHub: 평가 코드와 베이스라인</a>
     </div>
     <ul class="facts">
-      <li><b>1,300</b> 반 이닝 클립</li>
-      <li><b>35</b>시간 합성 중계</li>
-      <li><b>20,846</b> 질의</li>
-      <li>test exact 최고 <b>73.7%</b></li>
+      <li><b>2,600</b> 반 이닝 클립</li>
+      <li><b>70</b>시간 합성 중계</li>
+      <li><b>42,165</b> 질의</li>
+      <li>test exact 최고 <b>78.1%</b></li>
     </ul>
   </div>
 
@@ -247,7 +247,7 @@ footer .in { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; font-si
       <li><strong>판정 단어 없이 묘사합니다</strong><span><q>바깥으로 흘러 나갑니다</q>는 볼, <q>배트가 허공을 가릅니다</q>는 헛스윙, <q>뒤로 걷어냅니다</q>는 파울입니다. 키워드를 찾는 방식으로는 놓칩니다.</span></li>
       <li><strong>해설이 헷갈리게 합니다</strong><span><q>풀카운트까지 가면 투수도 부담이 크죠</q>에는 판정 단어가 들리지만, 지금 카운트 얘기가 아닙니다.</span></li>
     </ul>
-    <div class="key"><p>베이스라인에서 받아쓰기 오류율(CER)을 12.5%에서 3.8%로 줄여도 Hard 트랙 점수는 3.4점만 오릅니다. 이 챌린지의 병목은 듣기가 아니라 이해입니다.</p></div>
+    <div class="key"><p>베이스라인 ASR 두 개 모두 받아쓰기 오류율(CER)이 5% 안팎인데, test Hard 트랙 점수는 69~72%에 머뭅니다. 이 챌린지의 병목은 듣기가 아니라 이해입니다.</p></div>
   </section>
 
   <section id="pipeline">
@@ -276,7 +276,8 @@ footer .in { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; font-si
     <div class="table-wrap"><table class="data">
       <tr><th></th><th>Easy</th><th>Hard</th></tr>
       <tr><td>판정 생략</td><td>없음</td><td>생략 가능한 투구의 50% <span class="sub">같은 타석에서 뒤에 카운트 언급이 있는 투구만</span></td></tr>
-      <tr><td>해설위원</td><td>맞장구, 결과에 맞는 코멘트</td><td>더 자주 (일반 투구 뒤 15% → 35%), 그중 절반은 판정 단어가 들어간 방해 코멘트</td></tr>
+      <tr><td>해설위원</td><td>맞장구, 결과에 맞는 코멘트</td><td>더 자주 (일반 투구 뒤 15% → 35%), 그중 20%는 판정 단어가 들어간 방해 코멘트</td></tr>
+      <tr><td>위치로만 전하는 판정</td><td>없음</td><td>볼·스트라이크 판정의 절반 <span class="sub"><q>바깥쪽 꽉 찬 공</q>, <q>몸쪽 낮았고요</q></span></td></tr>
       <tr><td>드문 이벤트</td><td>없음</td><td>절반의 클립 <span class="sub">피치클락 위반, 투구 없는 볼넷, 주루사</span></td></tr>
       <tr><td>문장</td><td>템플릿 그대로</td><td>LLM 의역 <span class="sub">판정 단어 없는 묘사가 많음</span></td></tr>
     </table></div>
@@ -317,15 +318,15 @@ footer .in { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; font-si
     </figure>
 
     <h3>4. 의역과 검증 (Hard)</h3>
-    <p>Qwen3-32B가 판정과 해설 문장을 문맥에 맞게 다시 씁니다. 도입, 카운트 재언급, 이닝 종료는 템플릿 그대로 둬서 상태 정보는 바뀌지 않습니다. 의역은 세 번 거릅니다.</p>
+    <p>Gemma 4 31B가 판정과 해설 문장을 문맥에 맞게 다시 씁니다. 도입, 카운트 재언급, 이닝 종료는 템플릿 그대로 둬서 상태 정보는 바뀌지 않습니다. 의역은 세 번 거릅니다.</p>
     <ol>
       <li><strong>형식 검사</strong>: 없던 숫자·구종·판정이 생기거나 서로 다른 판정이 섞인 문장은 버립니다.</li>
-      <li><strong>블라인드 판정</strong>: 계열이 다른 Gemma 3 27B가 원문을 모른 채 판정을 분류하고, 원래 판정과 같을 때만 채택합니다. 떨어지면 템플릿 원문을 씁니다. 대상 13,664문장 중 12,254문장(90%)이 채택됐습니다.</li>
-      <li><strong>사람 감수</strong>: 원문과 정답을 모른 채 의역 100문장을 판정했을 때 판정 문장의 <strong>97.3%</strong>(73/75)가 원래 판정과 일치했고, 13%는 표현이 어색했습니다.</li>
+      <li><strong>블라인드 판정</strong>: 계열이 다른 EXAONE 4.5 33B가 원문을 모른 채 판정을 분류하고, 원래 판정과 같을 때만 채택합니다. 떨어지면 템플릿 원문을 씁니다. 대상 23,879문장 중 20,514문장(85.9%)이 채택됐습니다.</li>
+      <li><strong>사람 감수</strong>: 원문과 정답을 모른 채 의역 100문장을 판정했을 때 판정 문장은 <strong>75문장 모두</strong>, 해설은 25문장 중 24문장이 원래 판정과 일치했고, 2%는 표현이 어색했습니다.</li>
     </ol>
 
     <h3>5. 음성 합성과 질의 배치</h3>
-    <p>Qwen3-TTS로 설계한 가상의 캐스터 3명, 해설위원 2명 목소리로 합성합니다. 실존 인물의 목소리는 쓰지 않았습니다. 합성하면서 나온 발화 시각을 이용해, 판정이 전해진 직후·다음 말이 시작되기 전에 질의를 놓습니다.</p>
+    <p>VoxCPM2로 설계한 가상의 캐스터 7명, 해설위원 5명 목소리로 합성합니다. 실존 인물의 목소리는 쓰지 않았습니다. 홈런·장타·경기 막판 접전 장면은 흥분한 말투로 읽습니다. 합성하면서 나온 발화 시각을 이용해, 판정이 전해진 직후·다음 말이 시작되기 전에 질의를 놓습니다.</p>
   </section>
 
   <section id="baseline">
@@ -335,15 +336,14 @@ footer .in { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; font-si
     </ol>
     <div class="table-wrap"><table class="data sticky">
       <tr><th>ASR</th><th class="n">CER</th><th class="n">exact</th><th class="n">Easy</th><th class="n">Hard</th></tr>
-      <tr><td>Whisper large-v3</td><td class="n">12.5%</td><td class="n">71.3</td><td class="n">81.4</td><td class="n">61.7</td></tr>
-      <tr><td>Qwen3-ASR-1.7B + ForcedAligner</td><td class="n">3.8%</td><td class="n best">75.0</td><td class="n">85.3</td><td class="n">65.1</td></tr>
+      <tr><td>Whisper large-v3 + silero VAD</td><td class="n">4.9%</td><td class="n best">78.3</td><td class="n">87.4</td><td class="n">71.4</td></tr>
+      <tr><td>Qwen3-ASR-1.7B + ForcedAligner</td><td class="n">5.8%</td><td class="n">77.2</td><td class="n">89.0</td><td class="n">68.2</td></tr>
     </table></div>
-    <p class="muted">dev + test 300클립, 질의 4,687개 기준이라 test만 쓰는 리더보드 숫자와 다릅니다. 코드: <a href="https://github.com/jhm991231/kbo-listen/blob/main/notebooks/08_baseline_rules.ipynb">08_baseline_rules.ipynb</a></p>
+    <p class="muted">dev + test 600클립, 질의 9,876개 기준이라 test만 쓰는 리더보드 숫자와 다릅니다. 코드: <a href="https://github.com/jhm991231/kbo-listen/blob/main/notebooks/08_baseline_rules.ipynb">08_baseline_rules.ipynb</a></p>
     <ul>
       <li>키워드 규칙은 일부러 단순하게 만들었습니다. <q>카운트 투앤원</q>, <q>원아웃, 타석에는</q> 같은 언급이 나오면 상태를 바로잡습니다.</li>
-      <li>Hard에서 처음 틀리는 지점을 대본으로 분류하면 판정 단어가 없는 묘사(<q>뒤쪽으로 걷어냅니다</q>) 45%, 판정 생략 21%, 방해 해설 20%입니다 (Qwen3-ASR, dev + test).</li>
-      <li>Qwen3-ASR은 합성에 쓴 Qwen3-TTS와 같은 계열이라 합성 음성에 유리할 수 있습니다.</li>
-      <li>Whisper는 같은 구절을 두 번 받아쓰거나(23클립), 무음 구간에서 '자막 제공 및 광고' 같은 없는 말을 지어냅니다(62클립). Qwen3-ASR에서는 거의 없었습니다 (dev + test 300클립 기준).</li>
+      <li>Whisper는 30초 단위로 기계적으로 자르면 조각 경계에서 말이 빠지거나 두 번 들어가고 무음에서 없는 말을 지어냅니다. silero VAD로 말소리 구간을 찾아 25초 이하로 묶어 넣으면 CER이 4.9%로 줄어듭니다.</li>
+      <li>규칙은 dev·train 오답만 보고 고쳤습니다. dev와 test 점수 차이는 1%p 안쪽입니다.</li>
     </ul>
 
     <h3>참가자용 도구: 상태머신</h3>
@@ -358,13 +358,13 @@ pred = answer_queries(actions, query_times=[13.0, 15.0, 18.0])</code></pre>
     <h2>데이터셋</h2>
     <div class="table-wrap"><table class="data narrow">
       <tr><th>split</th><th>시즌</th><th class="n">클립 (Easy / Hard)</th><th class="n">질의</th><th>공개 파일</th></tr>
-      <tr><td>train</td><td>2023 · 2024 · 2025 절반</td><td class="n">1,000 (500 / 500)</td><td class="n">16,159</td><td>음성, 질의, 정답, 대본, 메타</td></tr>
-      <tr><td>dev</td><td>2025 나머지 절반</td><td class="n">100 (50 / 50)</td><td class="n">1,534</td><td>음성, 질의, 정답, 메타</td></tr>
-      <tr><td>test</td><td>2026</td><td class="n">200 (100 / 100)</td><td class="n">3,153</td><td>음성, 질의, 메타 <span class="sub">정답 비공개</span></td></tr>
+      <tr><td>train</td><td>2023 · 2024 · 2025 절반</td><td class="n">2,000 (1,000 / 1,000)</td><td class="n">32,289</td><td>음성, 질의, 정답, 대본, 메타</td></tr>
+      <tr><td>dev</td><td>2025 나머지 절반</td><td class="n">200 (100 / 100)</td><td class="n">3,312</td><td>음성, 질의, 정답, 메타</td></tr>
+      <tr><td>test</td><td>2026</td><td class="n">400 (150 / 250)</td><td class="n">6,564</td><td>음성, 질의, 메타 <span class="sub">정답 비공개</span></td></tr>
     </table></div>
-    <p class="muted">경기 단위로 split을 나눠 같은 경기가 두 split에 걸치지 않습니다. 음성은 24kHz mono WAV입니다.</p>
+    <p class="muted">경기 단위로 split을 나눠 같은 경기가 두 split에 걸치지 않습니다. 음성은 24kHz mono WAV, 모두 70.3시간입니다.</p>
 
-    <p>각 split은 Easy와 Hard가 반씩입니다. 두 트랙의 차이는 <a href="#pipeline">파이프라인</a> 3단계에 있습니다.</p>
+    <p>train·dev는 Easy와 Hard가 반씩이고, test는 Hard가 더 많습니다. 두 트랙의 차이는 <a href="#pipeline">파이프라인</a> 3단계에 있습니다.</p>
 
     <h3>파일 형식</h3>
 <pre><code>{split}/
@@ -374,7 +374,7 @@ pred = answer_queries(actions, query_times=[13.0, 15.0, 18.0])</code></pre>
   scripts.jsonl           발화별 텍스트·화자·시작/끝 시각   train만
   meta.jsonl              트랙, 태그, 시즌, 목소리</code></pre>
     <h3>받기</h3>
-    <p>평가용 파일(dev·test 질의와 메타, dev 정답, dev 음성 샘플 5클립)은 <a href="https://github.com/jhm991231/kbo-listen/tree/main/dataset">GitHub 저장소의 <code>dataset/</code></a>에 있습니다. 전체 음성(약 6GB)은 <a href="https://huggingface.co/datasets/hyeonmin1/kbo-listen">Hugging Face</a>에 있고, 저장소에서 아래 명령으로 받습니다.</p>
+    <p>평가용 파일(dev·test 질의와 메타, dev 정답, dev 음성 샘플 5클립)은 <a href="https://github.com/jhm991231/kbo-listen/tree/main/dataset">GitHub 저장소의 <code>dataset/</code></a>에 있습니다. 전체 음성(약 12GB)은 <a href="https://huggingface.co/datasets/hyeonmin1/kbo-listen">Hugging Face</a>에 있고, 저장소에서 아래 명령으로 받습니다.</p>
 <pre><code>pip install huggingface_hub
 python -m kbolisten.download --splits dev test</code></pre>
   </section>
@@ -389,12 +389,12 @@ python -m kbolisten.download --splits dev test</code></pre>
 
   <section id="leaderboard">
     <h2>리더보드</h2>
-    <p class="muted">test 200클립, 질의 3,153개 기준 · 마지막 갱신 <span class="nw">2026-10-29</span></p>
+    <p class="muted">데이터셋 v2 test 400클립, 질의 6,564개 기준 · 마지막 갱신 <span class="nw">2026-11-21</span></p>
     <div class="table-wrap"><table class="data wide sticky">
       <tr><th>방법</th><th class="n">exact</th><th class="n">Easy</th><th class="n">Hard</th><th class="n">B</th><th class="n">S</th><th class="n">O</th><th class="n">날짜</th></tr>
-      <tr><td>Qwen3-ASR + 키워드 규칙<span class="sub">베이스라인</span></td><td class="n best">73.7</td><td class="n">83.4</td><td class="n">64.8</td><td class="n">84.6</td><td class="n">87.5</td><td class="n">92.6</td><td class="n">2026-10-29</td></tr>
-      <tr><td>Whisper large-v3 + 키워드 규칙<span class="sub">베이스라인</span></td><td class="n">70.0</td><td class="n">79.7</td><td class="n">61.0</td><td class="n">82.7</td><td class="n">86.6</td><td class="n">89.4</td><td class="n">2026-10-29</td></tr>
-      <tr><td>모든 질의에 0볼 0스트라이크 0아웃<span class="sub">찍기 기준선</span></td><td class="n">2.7</td><td class="n">2.6</td><td class="n">2.8</td><td class="n">45.7</td><td class="n">42.2</td><td class="n">26.8</td><td class="n">2026-10-29</td></tr>
+      <tr><td>Whisper large-v3 + VAD + 키워드 규칙<span class="sub">베이스라인</span></td><td class="n best">78.1</td><td class="n">88.1</td><td class="n">71.8</td><td class="n">89.6</td><td class="n">88.8</td><td class="n">93.5</td><td class="n">2026-11-21</td></tr>
+      <tr><td>Qwen3-ASR + 키워드 규칙<span class="sub">베이스라인</span></td><td class="n">76.9</td><td class="n">89.4</td><td class="n">68.9</td><td class="n">89.7</td><td class="n">86.6</td><td class="n">93.3</td><td class="n">2026-11-21</td></tr>
+      <tr><td>모든 질의에 0볼 0스트라이크 0아웃<span class="sub">찍기 기준선</span></td><td class="n">3.4</td><td class="n">2.6</td><td class="n">3.9</td><td class="n">46.2</td><td class="n">43.2</td><td class="n">27.6</td><td class="n">2026-11-21</td></tr>
     </table></div>
     <dl class="def legend">
       <dt>exact</dt><dd>질의에서 B, S, O 세 값이 모두 맞은 비율. 순위는 이 값으로 매깁니다.</dd>
@@ -439,6 +439,7 @@ python -m kbolisten.download --splits dev test</code></pre>
     <h3>일정</h3>
     <div class="table-wrap"><table class="data">
       <tr><td>2026-10-29</td><td>데이터셋, 평가 코드, 베이스라인 공개 · 제출 시작</td></tr>
+      <tr><td>2026-11-21</td><td>데이터셋 v2로 교체 (2,600클립, 목소리 12명). v1은 <a href="https://github.com/jhm991231/kbo-listen/tree/v1.0">v1.0 태그</a>와 Hugging Face revision <code>v1.0</code></td></tr>
       <tr><td>상시</td><td>제출을 받는 대로 채점해 리더보드 갱신</td></tr>
     </table></div>
   </section>
@@ -447,7 +448,7 @@ python -m kbolisten.download --splits dev test</code></pre>
     <h2>한계와 출처</h2>
     <ul>
       <li>합성 음성만 있고 실제 중계 음성 평가는 없습니다. 관중 소음도 없습니다.</li>
-      <li>목소리 5개가 모든 split에 나옵니다. 처음 듣는 목소리에 대한 일반화는 측정하지 않습니다.</li>
+      <li>목소리 12명이 모든 split에 나옵니다. 처음 듣는 목소리에 대한 일반화는 측정하지 않습니다.</li>
       <li>질의 대상은 B-S-O뿐입니다. 점수와 주자는 다루지 않습니다.</li>
     </ul>
     <h3>인용</h3>
@@ -457,7 +458,7 @@ python -m kbolisten.download --splits dev test</code></pre>
   howpublished = {\url{https://github.com/jhm991231/kbo-listen}},
   note         = {데이터셋: https://huggingface.co/datasets/hyeonmin1/kbo-listen}
 }</code></pre>
-    <p class="muted">코드 MIT · 데이터셋 CC BY 4.0 · 경기 기록: slothman3878/kbo_playbyplay (CC BY 4.0) · 음성 합성: Qwen3-TTS (Apache 2.0) · 의역: Qwen3-32B (Apache 2.0) · 의역 검증: Gemma 3 27B (검증에만 사용, 출력은 배포하지 않음) · 베이스라인 ASR: Whisper large-v3 (MIT), Qwen3-ASR-1.7B (Apache 2.0)</p>
+    <p class="muted">코드 MIT · 데이터셋 v2 CC BY-NC 4.0 (비상업. 의역 검증에 쓴 EXAONE 4.5가 비상업 라이선스라서. v1은 CC BY 4.0) · 경기 기록: slothman3878/kbo_playbyplay (CC BY 4.0) · 음성 합성: VoxCPM2 (Apache 2.0), 목소리 1명은 Ming-3.0-tts-0.5b (MIT)로 설계 · 의역: Gemma 4 31B (Apache 2.0) · 의역 검증: EXAONE 4.5 33B (LG AI Research, EXAONE AI Model License 1.2 - NC, 판정 라벨만 쓰고 대본에는 들어가지 않음) · 베이스라인: Whisper large-v3 (MIT), silero-vad (MIT), Qwen3-ASR-1.7B (Apache 2.0)</p>
   </section>
 
   </div>

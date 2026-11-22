@@ -220,6 +220,7 @@ footer .in { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; font-si
       <li><a href="#why">왜 어려운가</a></li>
       <li><a href="#pipeline">파이프라인</a></li>
       <li><a href="#baseline">베이스라인</a></li>
+      <li><a href="#method">제안 방법</a></li>
       <li><a href="#data">데이터셋</a></li>
       <li><a href="#eval">평가</a></li>
       <li><a href="#leaderboard">리더보드</a></li>
@@ -354,6 +355,35 @@ actions = [(12.5, "strike", {}), (14.3, "ball", {}), (17.4, "in_play", {"outs": 
 pred = answer_queries(actions, query_times=[13.0, 15.0, 18.0])</code></pre>
   </section>
 
+  <section id="method">
+    <h2>제안 방법: 단어 태깅</h2>
+    <ol class="pipeline" aria-label="제안 방법 처리 순서">
+      <li>음성</li><li>ASR (단어별 시각)</li><li>질의마다 새 단어 태깅</li><li>상태머신</li><li>질의 시각별 B-S-O</li>
+    </ol>
+    <p>베이스라인의 키워드 규칙 자리에 학습한 태거를 넣었습니다. ASR과 상태머신은 그대로입니다. 판정, 카운트 언급, 타자 소개 발화의 <strong>마지막 단어</strong>에 라벨(볼, 스트라이크, 파울, 안타, 아웃, 카운트 언급, 타자 소개 등)을 붙이고, 나머지 단어는 라벨 없음입니다. 카운트와 아웃 숫자는 라벨이 붙은 단어 바로 앞에서 읽습니다.</p>
+    <dl class="def">
+      <dt>온라인</dt><dd>질의 시각 <code>t</code>마다 <code>t</code> 전에 끝난 새 단어만 앞 문맥 48단어와 함께 넣고, 새 단어의 라벨만 읽습니다. 뒤에 올 말은 보지 않습니다.</dd>
+      <dt>모델</dt><dd><code>klue/roberta-base</code> 토큰 분류</dd>
+      <dt>학습 라벨</dt><dd>train에서 자동으로 만듭니다. 대본은 경기 기록으로 발화별 라벨을 계산하고, Qwen3-ASR로 받아쓴 train은 단어 시각으로 대본 발화를 찾아 라벨을 옮겨 붙입니다. 사람이 단 라벨은 없습니다.</dd>
+      <dt>평가</dt><dd>설정은 모두 dev로 정했고, test는 마지막에 한 번만 평가했습니다.</dd>
+    </dl>
+    <div class="table-wrap"><table class="data sticky">
+      <tr><th>입력</th><th class="n">키워드 규칙</th><th class="n">단어 태깅</th><th class="n">Easy</th><th class="n">Hard</th><th class="n">dev</th></tr>
+      <tr><td>Qwen3-ASR + ForcedAligner</td><td class="n">76.9</td><td class="n best">93.1</td><td class="n">98.4</td><td class="n">89.7</td><td class="n">93.1</td></tr>
+      <tr><td>Whisper large-v3 + silero VAD</td><td class="n">78.1</td><td class="n best">93.1</td><td class="n">93.8</td><td class="n">92.7</td><td class="n">92.9</td></tr>
+      <tr><td>대본 그대로<span class="sub">완벽한 받아쓰기</span></td><td class="n">86.2</td><td class="n">99.5</td><td class="n">99.8</td><td class="n">99.3</td><td class="n">99.2</td></tr>
+    </table></div>
+    <p class="muted">test exact 기준 (dev 열만 dev). 코드: <a href="https://github.com/jhm991231/kbo-listen/blob/main/kbolisten/events.py">events.py</a>, <a href="https://github.com/jhm991231/kbo-listen/blob/main/notebooks/12_event_tagger.ipynb">12_event_tagger.ipynb</a></p>
+    <ul>
+      <li><strong>Hard에서 가장 많이 오릅니다.</strong> Qwen3-ASR 기준 68.9에서 89.7로, 묘사로만 전하는 판정과 방해 해설을 키워드로는 가리지 못하던 부분입니다.</li>
+      <li>대본을 그대로 넣으면 99.5입니다. 남은 오류는 대부분 ASR이 잘못 들은 말과 단어 시각에서 옵니다.</li>
+      <li><strong>받아쓰기로 학습하는 게 중요합니다.</strong> 대본만으로 학습하면 dev 82.3, train 받아쓰기를 더하면 93.1입니다. ASR이 실제로 틀리는 방식(<q>원앤원</q> → <q>원에 원</q>)을 배웁니다.</li>
+      <li>Whisper 받아쓰기는 학습에 쓰지 않았는데도 93.1입니다. 다만 판정 발화의 마지막 단어 끝 시각을 바로 뒤 질의보다 늦게 찍는 경우가 2.5%(Qwen3 0.3%) 있어서, 그 질의에서는 판정을 아직 못 들은 셈이 됩니다.</li>
+      <li><q>안타입니다</q>인데 같은 플레이에서 주자가 잡혀 아웃 수가 늘어나는 경우처럼, 문장만으로는 정할 수 없는 판정이 있습니다. 다음 타자 소개(<q>원아웃, 타석에는</q>)가 아웃 수를 바로잡습니다.</li>
+      <li>먼저 시도한 발화 분류(노트북 10·11)는 대본에서는 99.6이었지만 ASR에서는 66~67이었습니다. 받아쓰기를 발화 단위로 잘라야 하는데 경계를 정확히 찾지 못했습니다. 단어 태깅에는 자르는 단계가 없습니다.</li>
+    </ul>
+  </section>
+
   <section id="data">
     <h2>데이터셋</h2>
     <div class="table-wrap"><table class="data narrow">
@@ -389,10 +419,12 @@ python -m kbolisten.download --splits dev test</code></pre>
 
   <section id="leaderboard">
     <h2>리더보드</h2>
-    <p class="muted">데이터셋 v2 test 400클립, 질의 6,564개 기준 · 마지막 갱신 <span class="nw">2026-11-21</span></p>
+    <p class="muted">데이터셋 v2 test 400클립, 질의 6,564개 기준 · 마지막 갱신 <span class="nw">2026-11-22</span></p>
     <div class="table-wrap"><table class="data wide sticky">
       <tr><th>방법</th><th class="n">exact</th><th class="n">Easy</th><th class="n">Hard</th><th class="n">B</th><th class="n">S</th><th class="n">O</th><th class="n">날짜</th></tr>
-      <tr><td>Whisper large-v3 + VAD + 키워드 규칙<span class="sub">베이스라인</span></td><td class="n best">78.1</td><td class="n">88.1</td><td class="n">71.8</td><td class="n">89.6</td><td class="n">88.8</td><td class="n">93.5</td><td class="n">2026-11-21</td></tr>
+      <tr><td>Whisper large-v3 + VAD + 단어 태깅<span class="sub">주최 측 참고 방법</span></td><td class="n best">93.1</td><td class="n">93.8</td><td class="n">92.7</td><td class="n">96.2</td><td class="n">96.3</td><td class="n">97.9</td><td class="n">2026-11-22</td></tr>
+      <tr><td>Qwen3-ASR + 단어 태깅<span class="sub">주최 측 참고 방법</span></td><td class="n best">93.1</td><td class="n">98.4</td><td class="n">89.7</td><td class="n">95.8</td><td class="n">96.3</td><td class="n">99.1</td><td class="n">2026-11-22</td></tr>
+      <tr><td>Whisper large-v3 + VAD + 키워드 규칙<span class="sub">베이스라인</span></td><td class="n">78.1</td><td class="n">88.1</td><td class="n">71.8</td><td class="n">89.6</td><td class="n">88.8</td><td class="n">93.5</td><td class="n">2026-11-21</td></tr>
       <tr><td>Qwen3-ASR + 키워드 규칙<span class="sub">베이스라인</span></td><td class="n">76.9</td><td class="n">89.4</td><td class="n">68.9</td><td class="n">89.7</td><td class="n">86.6</td><td class="n">93.3</td><td class="n">2026-11-21</td></tr>
       <tr><td>모든 질의에 0볼 0스트라이크 0아웃<span class="sub">찍기 기준선</span></td><td class="n">3.4</td><td class="n">2.6</td><td class="n">3.9</td><td class="n">46.2</td><td class="n">43.2</td><td class="n">27.6</td><td class="n">2026-11-21</td></tr>
     </table></div>

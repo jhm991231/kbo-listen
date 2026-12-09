@@ -249,7 +249,8 @@ footer .in { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; font-si
       <li><a href="#leaderboard">리더보드</a></li>
       <li><a href="#rules">규칙</a></li>
       <li><a href="#submit">참가 방법</a></li>
-      <li><a href="#limits">한계와 출처</a></li>
+      <li><a href="#limits">한계</a></li>
+      <li><a href="#refs">출처</a></li>
     </ol>
   </aside>
 
@@ -703,12 +704,33 @@ python -m kbolisten.download --splits dev test</code></pre>
   </section>
 
   <section id="limits">
-    <h2>한계와 출처</h2>
+    <h2>한계</h2>
     <ul>
       <li>합성 음성만 있고 실제 중계 음성 평가는 없습니다. 관중 소음도 없습니다.</li>
       <li>목소리 12명이 모든 split에 나옵니다. 처음 듣는 목소리에 대한 일반화는 측정하지 않습니다.</li>
       <li>질의 대상은 B-S-O뿐입니다. 점수와 주자는 다루지 않습니다.</li>
     </ul>
+  </section>
+
+  <section id="refs">
+    <h2>출처</h2>
+    <p>데이터셋 v2를 만들고 베이스라인과 제안 방법을 돌리는 데 쓴 데이터와 모델입니다.</p>
+    <div class="table-wrap"><table class="data">
+      <tr><th>용도</th><th>데이터·모델</th><th>라이선스</th></tr>
+      <tr><td>경기 기록 (정답)</td><td><a href="https://huggingface.co/datasets/slothman3878/kbo_playbyplay">slothman3878/kbo_playbyplay</a></td><td>CC BY 4.0</td></tr>
+      <tr><td>음성 합성</td><td><a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> (OpenBMB)</td><td>Apache 2.0</td></tr>
+      <tr><td>목소리 설계 (캐스터 1명)</td><td><a href="https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B">Ming-3.0-tts-0.5B</a> (inclusionAI)</td><td>MIT</td></tr>
+      <tr><td>대본 의역 (Hard)</td><td><a href="https://huggingface.co/google/gemma-4-31B-it">Gemma 4 31B</a> (Google)</td><td>Apache 2.0</td></tr>
+      <tr><td>의역 검증</td><td><a href="https://huggingface.co/LGAI-EXAONE/EXAONE-4.5-33B">EXAONE 4.5 33B</a> (LG AI Research). 판정 라벨만 쓰고 대본에는 들어가지 않음</td><td>EXAONE AI Model License 1.2 - NC</td></tr>
+      <tr><td>받아쓰기</td><td><a href="https://huggingface.co/openai/whisper-large-v3">Whisper large-v3</a> (OpenAI)</td><td>Apache 2.0</td></tr>
+      <tr><td>음성 구간 검출</td><td><a href="https://github.com/snakers4/silero-vad">silero-vad</a></td><td>MIT</td></tr>
+      <tr><td>받아쓰기</td><td><a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B">Qwen3-ASR-1.7B</a>, 단어 시각 <a href="https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B">Qwen3-ForcedAligner-0.6B</a> (Qwen)</td><td>Apache 2.0</td></tr>
+      <tr><td>제안 방법 단어 태거</td><td><a href="https://huggingface.co/klue/roberta-base">klue/roberta-base</a> (KLUE)</td><td>모델 카드에 표기 없음 (KLUE 저장소는 CC BY-SA 4.0)</td></tr>
+    </table></div>
+
+    <h3>이 챌린지의 라이선스</h3>
+    <p>코드는 MIT, 데이터셋 v2는 CC BY-NC 4.0입니다. 의역 검증에 쓴 EXAONE 4.5가 비상업 라이선스라서 데이터셋도 비상업으로 냅니다. v1은 CC BY 4.0입니다.</p>
+
     <h3>인용</h3>
 <pre><code>@misc{kbolisten2026,
   title        = {KBO-Listen: 야구 중계를 듣고 볼카운트를 맞히는 음성인식 챌린지},
@@ -716,7 +738,6 @@ python -m kbolisten.download --splits dev test</code></pre>
   howpublished = {\url{https://github.com/jhm991231/kbo-listen}},
   note         = {데이터셋: https://huggingface.co/datasets/hyeonmin1/kbo-listen}
 }</code></pre>
-    <p class="muted">코드 MIT · 데이터셋 v2 CC BY-NC 4.0 (비상업. 의역 검증에 쓴 EXAONE 4.5가 비상업 라이선스라서. v1은 CC BY 4.0) · 경기 기록: slothman3878/kbo_playbyplay (CC BY 4.0) · 음성 합성: VoxCPM2 (Apache 2.0), 목소리 1명은 Ming-3.0-tts-0.5b (MIT)로 설계 · 의역: Gemma 4 31B (Apache 2.0) · 의역 검증: EXAONE 4.5 33B (LG AI Research, EXAONE AI Model License 1.2 - NC, 판정 라벨만 쓰고 대본에는 들어가지 않음) · 베이스라인: Whisper large-v3 (MIT), silero-vad (MIT), Qwen3-ASR-1.7B (Apache 2.0)</p>
   </section>
 
   </div>

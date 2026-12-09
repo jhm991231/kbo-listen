@@ -224,10 +224,10 @@ voices/              v2 참조 음성 12개 (캐스터 7, 해설위원 5, 가상
 - 이 저장소의 코드: [MIT](LICENSE)
 - 데이터셋 v2 (음성, 질의, 정답, 대본): **CC BY-NC 4.0** (비상업). 의역 검증에 쓴 EXAONE 4.5가 비상업 라이선스라서입니다. v1은 CC BY 4.0
 - 경기 기록: [slothman3878/kbo_playbyplay](https://huggingface.co/datasets/slothman3878/kbo_playbyplay) (CC BY 4.0)
-- 음성 합성: [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (OpenBMB, Apache 2.0). 목소리 1명(`caster_m35_nasal_mg`)은 Ming-3.0-tts-0.5b (inclusionAI, MIT)로 설계
+- 음성 합성: [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (OpenBMB, Apache 2.0). 목소리 1명(`caster_m35_nasal_mg`)은 Ming-3.0-tts-0.5B (inclusionAI, MIT)로 설계
 - 의역: Gemma 4 31B (Google, Apache 2.0)
 - 의역 검증: EXAONE 4.5 33B (LG AI Research, EXAONE AI Model License 1.2 - NC). 판정 라벨만 쓰고, 대본에는 EXAONE이 만든 문장이 없습니다
-- 베이스라인: Whisper large-v3 (MIT), silero-vad (MIT), Qwen3-ASR-1.7B (Apache 2.0)
+- 베이스라인: Whisper large-v3 (Apache 2.0), silero-vad (MIT), Qwen3-ASR-1.7B (Apache 2.0)
 - 제안 방법: klue/roberta-base (KLUE, Hugging Face 모델 카드에 라이선스 표기 없음). 학습한 모델은 배포하지 않고 노트북 12로 재현합니다
 
 ## 한계
